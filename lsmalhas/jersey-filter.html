@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jersey Fabric Filter</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #fffaf2;
+      --ink: #211f1b;
+      --muted: #6d675e;
+      --line: #ddd4c7;
+      --accent: #0f766e;
+      --accent-soft: #d9ebe6;
+      --warn: #8a4b14;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    main {
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: grid;
+      gap: 10px;
+      padding: 18px 0 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    p { margin: 0; color: var(--muted); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mode-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 18px 0 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    input:focus, select:focus, button:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .check input { width: auto; accent-color: var(--accent); }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .toggle input {
+      width: auto;
+      accent-color: var(--accent);
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .summary strong { color: var(--ink); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button,
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      padding: 9px 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button.primary,
+    .button-link.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fffaf2;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 10px 12px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .composition-key {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .composition-key h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .composition-key dl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px 14px;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .composition-key div {
+      display: flex;
+      gap: 6px;
+    }
+
+    .composition-key dt {
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .composition-key dd {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    article {
+      display: grid;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    article.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .thumb {
+      aspect-ratio: 4 / 3;
+      background: #ebe3d7;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .card-body {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .ref {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    dt { color: var(--muted); font-weight: 700; }
+    dd { margin: 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+    }
+
+    .tag.warn { background: #f4e4cd; color: var(--warn); }
+    .tag.neutral { background: #ece4d9; color: var(--muted); }
+
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 28px;
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .selected-list {
+      display: none;
+      margin: 0 0 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .selected-list.visible { display: block; }
+
+    .selected-list code {
+      display: block;
+      margin-top: 8px;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Jersey fabric filter</h1>
+      <p>Filter Digital Collection S25-W22 plus the Jerseys archive by jersey relevance, source collection, GSM, and cotton percentage.</p>
+    </header>
+
+    <section class="mode-controls" aria-label="Jersey relevance">
+      <label class="toggle"><input id="jerseyOnly" type="checkbox" checked>Jersey relevant only</label>
+    </section>
+
+    <section class="controls" aria-label="Fabric filters">
+      <label>
+        Collection/source
+        <select id="collectionKey"><option value="any">Any</option></select>
+      </label>
+      <label>Min GSM<input id="minGsm" type="number" min="0" value="200"></label>
+      <label>Max GSM<input id="maxGsm" type="number" min="0" value="270"></label>
+      <label>Min cotton %<input id="minCotton" type="number" min="0" max="100" value="100"></label>
+      <label>Search<input id="search" type="search" placeholder="Reference, name, composition"></label>
+    </section>
+
+    <section class="summary" aria-live="polite">
+      <p><strong id="resultCount">0</strong> matches from <strong id="totalCount">0</strong> fabrics. <span id="selectedCount">0 selected.</span></p>
+      <div class="actions">
+        <a class="button-link" href="shortlist.html">View shortlist</a>
+        <button id="reset" type="button">Reset target filters</button>
+        <button id="clearSelection" type="button">Clear selection</button>
+        <button id="copySelection" class="primary" type="button">Copy selected refs</button>
+      </div>
+    </section>
+
+    <section class="meta" aria-label="Dataset summary">
+      <div class="stat"><b id="collectionStageCount">0</b><span>after collection</span></div>
+      <div class="stat"><b id="gsmStageCount">0</b><span>after GSM</span></div>
+      <div class="stat"><b id="cottonStageCount">0</b><span>after cotton %</span></div>
+      <div class="stat"><b id="finalStageCount">0</b><span>final matches</span></div>
+    </section>
+
+    <section class="composition-key" aria-label="Composition key">
+      <h2>Composition key</h2>
+      <dl>
+        <div><dt>CO</dt><dd>Cotton</dd></div>
+        <div><dt>CLY</dt><dd>Lyocell</dd></div>
+        <div><dt>CV</dt><dd>Viscose</dd></div>
+        <div><dt>CMD</dt><dd>Modal</dd></div>
+        <div><dt>MCCMD</dt><dd>Micromodal</dd></div>
+        <div><dt>PES / RPET</dt><dd>Polyester / recycled polyester</dd></div>
+        <div><dt>PA</dt><dd>Polyamide</dd></div>
+        <div><dt>EA</dt><dd>Elastane</dd></div>
+        <div><dt>LI</dt><dd>Linen</dd></div>
+        <div><dt>WO / WV</dt><dd>Wool / virgin wool</dd></div>
+        <div><dt>WS</dt><dd>Cashmere</dd></div>
+        <div><dt>SE</dt><dd>Silk</dd></div>
+        <div><dt>CU</dt><dd>Cupro</dd></div>
+        <div><dt>CA / AC</dt><dd>Acetate</dd></div>
+      </dl>
+    </section>
+
+    <section id="selectedList" class="selected-list" aria-label="Selected fabrics"></section>
+    <section id="results" class="grid" aria-label="Fabric results"></section>
+  </main>
+
+  <script src="fabric-catalog.normalized.js"></script>
+  <script>
+    const dataset = window.JERSEY_DATA;
+    const fabrics = dataset.fabrics;
+    const selected = new Set(JSON.parse(localStorage.getItem('selectedJerseys') || '[]'));
+    const controls = {
+      minGsm: document.getElementById('minGsm'),
+      maxGsm: document.getElementById('maxGsm'),
+      collectionKey: document.getElementById('collectionKey'),
+      jerseyOnly: document.getElementById('jerseyOnly'),
+      minCotton: document.getElementById('minCotton'),
+      search: document.getElementById('search')
+    };
+    const results = document.getElementById('results');
+    const resultCount = document.getElementById('resultCount');
+    const totalCount = document.getElementById('totalCount');
+    const selectedCount = document.getElementById('selectedCount');
+    const selectedList = document.getElementById('selectedList');
+
+    for (const collection of dataset.collectionOptions) {
+      controls.collectionKey.insertAdjacentHTML('beforeend', '<option value="' + collection.key + '">' + escapeHtml(collection.label) + '</option>');
+    }
+    controls.collectionKey.insertAdjacentHTML('beforeend', '<option value="jerseys">Jerseys archive</option>');
+
+    function matchesJerseyMode(fabric) {
+      return !controls.jerseyOnly.checked || fabric.isJerseyRelevant;
+    }
+
+    function matchesCollection(fabric) {
+      if (controls.collectionKey.value === 'any') return true;
+      const hasCollection = fabric.sourceCollections.includes(controls.collectionKey.value);
+      const hasArchive = controls.collectionKey.value === 'jerseys' && fabric.sourcePages.some((source) => source.slug === 'jerseys');
+      return hasCollection || hasArchive;
+    }
+
+    function matchesGsm(fabric) {
+      const min = Number(controls.minGsm.value) || 0;
+      const max = Number(controls.maxGsm.value) || Infinity;
+      return fabric.gsm >= min && fabric.gsm <= max;
+    }
+
+    function matchesCotton(fabric) {
+      const minCotton = Number(controls.minCotton.value) || 0;
+      return fabric.cottonPercent >= minCotton;
+    }
+
+    function matchesSearch(fabric) {
+      const search = controls.search.value.trim().toLowerCase();
+      if (!search) return true;
+      return (fabric.name + ' ' + (fabric.reference || '') + ' ' + fabric.compositionOriginal + ' ' + fabric.gsm + ' ' + fabric.widthOriginal + ' ' + fabric.sourceLabels.join(' '))
+        .toLowerCase()
+        .includes(search);
+    }
+
+    function matchesFilters(fabric) {
+      return matchesJerseyMode(fabric)
+        && matchesCollection(fabric)
+        && matchesGsm(fabric)
+        && matchesCotton(fabric)
+        && matchesSearch(fabric);
+    }
+
+    function selectedText() {
+      const selectedFabrics = fabrics.filter((fabric) => selected.has(fabric.id));
+      const groups = new Map();
+      for (const fabric of selectedFabrics) {
+        const key = fabric.sourceCollections[0] || (fabric.sourcePages.some((source) => source.slug === 'jerseys') ? 'Jerseys archive' : fabric.sourceLabels[0]);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(fabric);
+      }
+
+      return [...groups.entries()]
+        .map(([collection, group]) => {
+          const lines = group
+            .sort((a, b) => (a.reference || '').localeCompare(b.reference || ''))
+            .map((fabric) => (fabric.reference || 'No ref') + ' - ' + fabric.name + ' - ' + fabric.gsm + 'g/m2 - cotton ' + fabric.cottonPercent + '% - ' + fabric.compositionOriginal + ' - ' + fabric.widthOriginal);
+          return collection + ':\n' + lines.join('\n');
+        })
+        .join('\n\n');
+    }
+
+    function updateSelectedList() {
+      const text = selectedText();
+      selectedCount.textContent = selected.size + ' selected.';
+      selectedList.classList.toggle('visible', selected.size > 0);
+      selectedList.innerHTML = selected.size ? '<strong>Selected fabrics</strong><code>' + escapeHtml(text) + '</code>' : '';
+      localStorage.setItem('selectedJerseys', JSON.stringify([...selected]));
+    }
+
+    function updateStats() {
+      const afterJersey = fabrics.filter(matchesJerseyMode);
+      const afterCollection = afterJersey.filter(matchesCollection);
+      const afterGsm = afterCollection.filter(matchesGsm);
+      const afterCotton = afterGsm.filter(matchesCotton);
+      const finalMatches = afterCotton.filter(matchesSearch);
+
+      document.getElementById('collectionStageCount').textContent = afterCollection.length;
+      document.getElementById('gsmStageCount').textContent = afterGsm.length;
+      document.getElementById('cottonStageCount').textContent = afterCotton.length;
+      document.getElementById('finalStageCount').textContent = finalMatches.length;
+    }
+
+    function render() {
+      const filtered = fabrics.filter(matchesFilters).sort((a, b) => a.gsm - b.gsm || a.name.localeCompare(b.name));
+      totalCount.textContent = String(fabrics.length);
+      resultCount.textContent = String(filtered.length);
+      updateStats();
+
+      if (!filtered.length) {
+        results.innerHTML = '<div class="empty">No fabrics match these filters. Try widening GSM, changing cotton mode, or allowing patterned appearances.</div>';
+        updateSelectedList();
+        return;
+      }
+
+      results.innerHTML = filtered.map((fabric) => {
+        const materialTags = fabric.materials.map((material) => {
+          const qualifiers = material.qualifiers.length ? ' (' + material.qualifiers.join(', ') + ')' : '';
+          return '<span class="tag">' + material.percent + '% ' + escapeHtml(material.label) + escapeHtml(qualifiers) + '</span>';
+        }).join('');
+        const appearanceTags = fabric.appearanceLabels.length
+          ? fabric.appearanceLabels.map((label) => '<span class="tag warn">' + escapeHtml(label) + '</span>').join('')
+          : '<span class="tag neutral">No pattern cue</span>';
+        const sourceTags = fabric.sourceLabels.map((label) => '<span class="tag neutral">' + escapeHtml(label) + '</span>').join('');
+        return '<article class="' + (selected.has(fabric.id) ? 'selected' : '') + '">' +
+          '<a class="thumb" href="' + fabric.imageUrl + '" target="_blank" rel="noreferrer">' +
+          '<img src="' + fabric.imageUrl + '" alt="' + escapeHtml(fabric.name) + ' fabric swatch" loading="lazy"></a>' +
+          '<div class="card-body"><div><h2>' + escapeHtml(fabric.name) + '</h2><div class="ref">' + escapeHtml(fabric.reference || 'No reference on page') + '</div></div>' +
+          '<dl><dt>Source</dt><dd>' + escapeHtml(fabric.sourceLabels.join(', ')) + '</dd><dt>Type</dt><dd>' + escapeHtml(fabric.construction) + '</dd><dt>GSM</dt><dd>' + fabric.gsm + 'g/m2</dd><dt>Cotton</dt><dd>' + fabric.cottonPercent + '%</dd><dt>Comp.</dt><dd>' + escapeHtml(fabric.compositionOriginal) + '</dd><dt>Width</dt><dd>' + escapeHtml(fabric.widthOriginal) + '</dd></dl>' +
+          '<div class="tags">' + sourceTags + materialTags + appearanceTags + '</div>' +
+          '<label class="check"><input type="checkbox" data-id="' + fabric.id + '" ' + (selected.has(fabric.id) ? 'checked' : '') + '>Shortlist</label></div></article>';
+      }).join('');
+      updateSelectedList();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[char]);
+    }
+
+    for (const control of Object.values(controls)) {
+      control.addEventListener('input', render);
+      control.addEventListener('change', render);
+    }
+    results.addEventListener('change', (event) => {
+      if (!event.target.matches("input[type='checkbox'][data-id]")) return;
+      if (event.target.checked) selected.add(event.target.dataset.id);
+      else selected.delete(event.target.dataset.id);
+      render();
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      controls.minGsm.value = '200';
+      controls.maxGsm.value = '270';
+      controls.collectionKey.value = 'any';
+      controls.jerseyOnly.checked = true;
+      controls.minCotton.value = '100';
+      controls.search.value = '';
+      render();
+    });
+
+    document.getElementById('clearSelection').addEventListener('click', () => {
+      selected.clear();
+      render();
+    });
+
+    document.getElementById('copySelection').addEventListener('click', async () => {
+      const text = selectedText();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        window.prompt('Copy selected fabrics:', text);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

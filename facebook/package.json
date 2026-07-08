@@ -1,0 +1,26 @@
+{
+  "name": "meta-ads-manager-statemachine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The Meta (Facebook) Ads Manager creation flow — Campaign -> Ad set -> Ad — modelled as one XState v5 statechart and visualised in the Stately inspector.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@statelyai/inspect": "^0.7.2",
+    "@xstate/react": "^6.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "xstate": "^5.32.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}

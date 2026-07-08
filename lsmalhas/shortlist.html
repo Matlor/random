@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shortlisted Jersey Fabrics</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #fffaf2;
+      --ink: #211f1b;
+      --muted: #6d675e;
+      --line: #ddd4c7;
+      --accent: #0f766e;
+      --accent-soft: #d9ebe6;
+      --warn: #8a4b14;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: grid;
+      gap: 10px;
+      padding: 18px 0 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .summary strong { color: var(--ink); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button,
+    textarea,
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      padding: 9px 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 86px;
+      resize: vertical;
+      font-weight: 500;
+      cursor: text;
+    }
+
+    button.primary,
+    .button-link.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fffaf2;
+    }
+
+    button:focus,
+    .button-link:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      outline: none;
+    }
+
+    .group {
+      display: grid;
+      gap: 12px;
+      padding: 20px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    article {
+      display: grid;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .thumb {
+      aspect-ratio: 4 / 3;
+      background: #ebe3d7;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .card-body {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .ref {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    dt {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    dd { margin: 0; }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+    }
+
+    .tag.warn {
+      background: #f4e4cd;
+      color: var(--warn);
+    }
+
+    .tag.neutral {
+      background: #ece4d9;
+      color: var(--muted);
+    }
+
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 28px;
+      background: var(--surface);
+      text-align: center;
+    }
+
+    code {
+      display: block;
+      white-space: pre-wrap;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 12px;
+      color: var(--ink);
+    }
+
+    .note {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Shortlisted fabrics</h1>
+      <p>Selected fabrics grouped by collection/source so supplier requests stay traceable.</p>
+    </header>
+
+    <section class="summary" aria-live="polite">
+      <p><strong id="shortlistCount">0</strong> shortlisted fabrics.</p>
+      <div class="actions">
+        <a class="button-link" href="jersey-filter.html">Back to filter</a>
+        <button id="copySelection" class="primary" type="button">Copy shortlist</button>
+        <button id="clearSelection" type="button">Clear shortlist</button>
+      </div>
+    </section>
+
+    <section id="shortlistText" aria-label="Shortlist text"></section>
+    <section id="shortlistGroups" aria-label="Shortlisted fabric groups"></section>
+  </main>
+
+  <script src="fabric-catalog.normalized.js"></script>
+  <script>
+    const dataset = window.JERSEY_DATA;
+    const fabrics = dataset.fabrics;
+    const selected = new Set(JSON.parse(localStorage.getItem('selectedJerseys') || '[]'));
+    const notes = JSON.parse(localStorage.getItem('shortlistNotes') || '{}');
+    const shortlistCount = document.getElementById('shortlistCount');
+    const shortlistText = document.getElementById('shortlistText');
+    const shortlistGroups = document.getElementById('shortlistGroups');
+
+    function groupKey(fabric) {
+      if (fabric.sourceCollections.length) return fabric.sourceCollections[0];
+      if (fabric.sourcePages.some((source) => source.slug === 'jerseys')) return 'Jerseys archive';
+      return fabric.sourceLabels[0] || 'Other';
+    }
+
+    function collectionOrder(key) {
+      const ordered = dataset.collectionOptions.map((collection) => collection.key).concat('Jerseys archive');
+      const index = ordered.indexOf(key);
+      return index === -1 ? ordered.length : index;
+    }
+
+    function selectedFabrics() {
+      return fabrics.filter((fabric) => selected.has(fabric.id));
+    }
+
+    function groupedFabrics() {
+      const groups = new Map();
+      for (const fabric of selectedFabrics()) {
+        const key = groupKey(fabric);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(fabric);
+      }
+
+      return [...groups.entries()]
+        .sort(([a], [b]) => collectionOrder(a) - collectionOrder(b) || a.localeCompare(b))
+        .map(([collection, group]) => [
+          collection,
+          group.sort((a, b) => (a.reference || '').localeCompare(b.reference || ''))
+        ]);
+    }
+
+    function selectedText() {
+      return groupedFabrics()
+        .map(([collection, group]) => {
+          const lines = group.map((fabric) => {
+            const note = (notes[fabric.id] || '').trim();
+            return (fabric.reference || 'No ref') + ' - ' + fabric.name + ' - ' + fabric.gsm + 'g/m2 - cotton ' + fabric.cottonPercent + '% - ' + fabric.compositionOriginal + ' - ' + fabric.widthOriginal + (note ? '\nNote: ' + note : '');
+          });
+          return collection + ':\n' + lines.join('\n');
+        })
+        .join('\n\n');
+    }
+
+    function persistSelection() {
+      localStorage.setItem('selectedJerseys', JSON.stringify([...selected]));
+    }
+
+    function persistNotes() {
+      localStorage.setItem('shortlistNotes', JSON.stringify(notes));
+    }
+
+    function render() {
+      const groups = groupedFabrics();
+      const count = selectedFabrics().length;
+      shortlistCount.textContent = String(count);
+
+      if (!count) {
+        shortlistText.innerHTML = '';
+        shortlistGroups.innerHTML = '<div class="empty">No fabrics are shortlisted yet. Go back to the filter and tick Shortlist on any fabric you want to keep.</div>';
+        return;
+      }
+
+      shortlistText.innerHTML = '<code>' + escapeHtml(selectedText()) + '</code>';
+      shortlistGroups.innerHTML = groups.map(([collection, group]) => {
+        const cards = group.map((fabric) => {
+          const materialTags = fabric.materials.map((material) => {
+            const qualifiers = material.qualifiers.length ? ' (' + material.qualifiers.join(', ') + ')' : '';
+            return '<span class="tag">' + material.percent + '% ' + escapeHtml(material.label) + escapeHtml(qualifiers) + '</span>';
+          }).join('');
+          const appearanceTags = fabric.appearanceLabels.length
+            ? fabric.appearanceLabels.map((label) => '<span class="tag warn">' + escapeHtml(label) + '</span>').join('')
+            : '<span class="tag neutral">No pattern cue</span>';
+          return '<article>' +
+            '<a class="thumb" href="' + fabric.imageUrl + '" target="_blank" rel="noreferrer">' +
+            '<img src="' + fabric.imageUrl + '" alt="' + escapeHtml(fabric.name) + ' fabric swatch" loading="lazy"></a>' +
+            '<div class="card-body"><div><h3>' + escapeHtml(fabric.name) + '</h3><div class="ref">' + escapeHtml(fabric.reference || 'No reference on page') + '</div></div>' +
+            '<dl><dt>Source</dt><dd>' + escapeHtml(fabric.sourceLabels.join(', ')) + '</dd><dt>Type</dt><dd>' + escapeHtml(fabric.construction) + '</dd><dt>GSM</dt><dd>' + fabric.gsm + 'g/m2</dd><dt>Cotton</dt><dd>' + fabric.cottonPercent + '%</dd><dt>Comp.</dt><dd>' + escapeHtml(fabric.compositionOriginal) + '</dd><dt>Width</dt><dd>' + escapeHtml(fabric.widthOriginal) + '</dd></dl>' +
+            '<div class="tags">' + materialTags + appearanceTags + '</div>' +
+            '<label class="note">Comment<textarea data-note="' + fabric.id + '" placeholder="Add supplier question, concern, or reason for interest">' + escapeHtml(notes[fabric.id] || '') + '</textarea></label>' +
+            '<button type="button" data-remove="' + fabric.id + '">Remove</button></div></article>';
+        }).join('');
+        return '<section class="group"><h2>' + escapeHtml(collection) + '</h2><div class="grid">' + cards + '</div></section>';
+      }).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[char]);
+    }
+
+    shortlistGroups.addEventListener('click', (event) => {
+      const id = event.target.dataset.remove;
+      if (!id) return;
+      selected.delete(id);
+      delete notes[id];
+      persistSelection();
+      persistNotes();
+      render();
+    });
+
+    shortlistGroups.addEventListener('input', (event) => {
+      const id = event.target.dataset.note;
+      if (!id) return;
+      notes[id] = event.target.value;
+      persistNotes();
+      shortlistText.innerHTML = '<code>' + escapeHtml(selectedText()) + '</code>';
+    });
+
+    document.getElementById('copySelection').addEventListener('click', async () => {
+      const text = selectedText();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        window.prompt('Copy shortlist:', text);
+      }
+    });
+
+    document.getElementById('clearSelection').addEventListener('click', () => {
+      selected.clear();
+      for (const key of Object.keys(notes)) delete notes[key];
+      persistSelection();
+      persistNotes();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
